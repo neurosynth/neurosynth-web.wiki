@@ -23,11 +23,17 @@ def get_nonzero_coords():
     nifti_path = join(settings.IMAGE_DIR, 'anatomical.nii.gz')
     img = nib.load(nifti_path)
     data = img.get_fdata()
+
     # Find non-zero voxel indices
     nonzero_ijk = np.argwhere(data != 0)
-    # Convert from voxel indices to world coordinates using the affine transform
+
+    # Convert from voxel indices to world coordinates using affine
     affine = img.affine
     xyz_coords = nib.affines.apply_affine(affine, nonzero_ijk)
+
+    # Round coordinates to integers
+    xyz_coords = np.round(xyz_coords).astype(int)
+
     return xyz_coords
 
 
@@ -78,6 +84,9 @@ def create_coactivation_map(dataset, x, y, z, outdir, r=6, min_studies=0.01):
         True if successful, False otherwise
     """
     try:
+        # Ensure coordinates are integers
+        x, y, z = int(round(x)), int(round(y)), int(round(z))
+        
         # Check if output file already exists
         prefix = f'metaanalytic_coactivation_{x}_{y}_{z}'
         output_file = join(
@@ -164,4 +173,5 @@ if __name__ == '__main__':
     
     # Generate coactivation maps for these coordinates
     generate_coactivation_maps(coords)
+
 ```
